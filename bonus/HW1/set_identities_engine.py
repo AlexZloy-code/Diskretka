@@ -91,3 +91,46 @@ def check_bruteforce(lhs, rhs, n):
 def check_fast(lhs, rhs):
     """Операции поэлементны => достаточно универсума из 1 элемента: 2^k присваиваний."""
     return check_bruteforce(lhs, rhs, 1)
+
+
+# ---------- Блок запуска ----------
+def main():
+    print("Движок проверки тождеств над множествами.")
+    print("Операции: | (объединение), & (пересечение), - (разность), ^ (симм. разность), ~ (дополнение)")
+    print("Введите тождество со знаком '=' (например: ~(A | B) = ~A & ~B)")
+    print("Для выхода введите 'exit' или нажмите Enter на пустой строке.\n")
+
+    while True:
+        try:
+            line = input(">>> ").strip()
+            if not line or line.lower() in ("exit", "quit", "выход"):
+                break
+
+            if "=" not in line:
+                print("Ошибка: нужно ввести равенство двух выражений через знак '=' (например, A|B = B|A).\n")
+                continue
+
+            parts = line.split("=")
+            if len(parts) != 2:
+                print("Ошибка: в выражении должен быть ровно один знак '='.\n")
+                continue
+
+            lhs, rhs = parts[0].strip(), parts[1].strip()
+            is_valid, counterexample, checks = check_fast(lhs, rhs)
+
+            if is_valid:
+                print(f"✅ ВЕРНО! Тождество выполняется (проверено комбинаций: {checks}).\n")
+            else:
+                print(f"❌ НЕВЕРНО! Найдено контрпример-присваивание (на шаге {checks}):")
+                for var, val in counterexample.items():
+                    print(f"   {var} = {val}")
+                print()
+
+        except ParseError as e:
+            print(f"Ошибка синтаксиса: {e}\n")
+        except (KeyboardInterrupt, EOFError):
+            print("\nВыход.")
+            break
+
+if __name__ == "__main__":
+    main()
